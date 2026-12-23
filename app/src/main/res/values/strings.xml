@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">AM Assistant Fix</string>
+
+    <string name="status_title">Status</string>
+    <string name="status_ready">Apple Music %1$s can receive keys from this app.</string>
+    <string name="status_not_installed">Apple Music is not installed.</string>
+    <string name="status_no_service">Apple Music %1$s does not accept keys from other apps, so this app cannot control it.</string>
+
+    <string name="setup_title">Setup</string>
+    <string name="setup_step_1">1. Open Sound Assistant and find “Favorite media app”.</string>
+    <string name="setup_step_2">2. Turn it on and choose “AM Assistant Fix”.</string>
+    <string name="setup_step_3">3. Close other media apps, then press play on your headphones.</string>
+    <string name="setup_note">If you force stop this app, open it again. Until then it receives no keys.</string>
+    <string name="setup_open">Open Sound Assistant</string>
+    <string name="setup_missing">Sound Assistant is not installed. You can get it from Galaxy Store.</string>
+
+    <string name="test_title">Test</string>
+    <string name="test_body">Sends one play/pause key to Apple Music. It does not check the Sound Assistant setting.</string>
+    <string name="test_button">Play/pause Apple Music</string>
+
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_open_source">This app is open source. Anyone can read its code on GitHub and check what it does.</string>
+    <string name="about_updates">It does not check for updates. New versions are also posted on GitHub.</string>
+    <string name="about_open">Open GitHub page</string>
+
+    <string name="log_title">Recent keys</string>
+    <string name="log_empty">No keys in the log.</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_source_key">Media key</string>
+    <string name="log_source_test">Test button</string>
+    <string name="result_sent">Sent to Apple Music</string>
+    <string name="result_not_installed">Apple Music is not installed</string>
+    <string name="result_service_not_found">Apple Music does not accept keys</string>
+    <string name="result_blocked">Android did not let Apple Music start</string>
+    <string name="result_failed">Could not send the key</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_title">状態</string>
+    <string name="status_ready">Apple Music %1$s は、このアプリからのキーを受け取れます。</string>
+    <string name="status_not_installed">Apple Music がインストールされていません。</string>
+    <string name="status_no_service">Apple Music %1$s は他のアプリからのキーを受け付けないため、操作できません。</string>
+
+    <string name="setup_title">初期設定</string>
+    <string name="setup_step_1">1. Sound Assistant で「お気に入りのメディアアプリ」を開きます。</string>
+    <string name="setup_step_2">2. オンにして「AM Assistant Fix」を選びます。</string>
+    <string name="setup_step_3">3. 他のメディアアプリを閉じて、イヤホンの再生ボタンを押します。</string>
+    <string name="setup_note">このアプリを強制停止したときは、もう一度開いてください。開くまでキーを受け取れません。</string>
+    <string name="setup_open">Sound Assistant を開く</string>
+    <string name="setup_missing">Sound Assistant がインストールされていません。Galaxy Store から入手できます。</string>
+
+    <string name="test_title">テスト</string>
+    <string name="test_body">Apple Music に再生/一時停止キーを1回送ります。Sound Assistant の設定は確認しません。</string>
+    <string name="test_button">Apple Music を再生/一時停止</string>
+
+    <string name="about_title">このアプリについて</string>
+    <string name="about_version">バージョン %1$s</string>
+    <string name="about_open_source">オープンソースのアプリです。コードを GitHub で公開しているので、誰でも中身を確認できます。</string>
+    <string name="about_updates">更新の有無は自動で確認しません。新しいバージョンも GitHub で公開します。</string>
+    <string name="about_open">GitHub のページを開く</string>
+
+    <string name="log_title">最近のキー</string>
+    <string name="log_empty">記録はありません。</string>
+    <string name="log_clear">消去</string>
+    <string name="log_source_key">メディアキー</string>
+    <string name="log_source_test">テストボタン</string>
+    <string name="result_sent">Apple Music に送信しました</string>
+    <string name="result_not_installed">Apple Music がインストールされていません</string>
+    <string name="result_service_not_found">Apple Music がキーを受け付けません</string>
+    <string name="result_blocked">Android が Apple Music の起動を許可しませんでした</string>
+    <string name="result_failed">キーを送信できませんでした</string>
+</resources>
