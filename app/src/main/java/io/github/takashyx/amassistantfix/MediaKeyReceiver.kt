@@ -10,7 +10,12 @@ class MediaKeyReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MEDIA_BUTTON) return
-        val event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return
+        // Any app can send to this receiver, and reading a malformed extra throws.
+        val event = try {
+            intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+        } catch (_: RuntimeException) {
+            null
+        } ?: return
         if (!shouldForward(event.action, event.repeatCount, event.keyCode)) return
 
         val result = AppleMusic.forward(context, event.keyCode)

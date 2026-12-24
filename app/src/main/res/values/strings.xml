@@ -5,6 +5,7 @@
     <string name="status_title">Status</string>
     <string name="status_ready">Apple Music %1$s can receive keys from this app.</string>
     <string name="status_not_installed">Apple Music is not installed.</string>
+    <string name="status_disabled">Apple Music is disabled. Enable it in your phone\'s Settings, under Apps.</string>
     <string name="status_no_service">Apple Music %1$s does not accept keys from other apps, so this app cannot control it.</string>
 
     <string name="setup_title">Setup</string>
@@ -32,6 +33,7 @@
     <string name="log_source_test">Test button</string>
     <string name="result_sent">Sent to Apple Music</string>
     <string name="result_not_installed">Apple Music is not installed</string>
+    <string name="result_disabled">Apple Music is disabled</string>
     <string name="result_service_not_found">Apple Music does not accept keys</string>
     <string name="result_blocked">Android did not let Apple Music start</string>
     <string name="result_failed">Could not send the key</string>

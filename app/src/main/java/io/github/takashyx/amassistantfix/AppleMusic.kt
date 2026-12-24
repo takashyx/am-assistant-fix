@@ -4,6 +4,7 @@ import android.app.ForegroundServiceStartNotAllowedException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -12,6 +13,9 @@ enum class ForwardResult {
     /** Android accepted the request. Whether playback starts is up to Apple Music. */
     SENT,
     NOT_INSTALLED,
+
+    /** Apple Music is installed but the user has disabled it, which hides its services. */
+    DISABLED,
 
     /** Apple Music is installed but no longer exposes a service that accepts media keys. */
     SERVICE_NOT_FOUND,
@@ -31,26 +35,48 @@ enum class ForwardResult {
 object AppleMusic {
     const val PACKAGE = "com.apple.android.music"
 
-    fun installedVersion(context: Context): String? = try {
-        context.packageManager
-            .getPackageInfo(PACKAGE, PackageManager.PackageInfoFlags.of(0))
-            .versionName
-            .orEmpty()
+    /** Services that own playback declare one of these, whichever media library they use. */
+    private val PLAYBACK_ACTIONS = listOf(
+        "android.media.browse.MediaBrowserService",
+        "androidx.media3.session.MediaSessionService",
+        "androidx.media3.session.MediaLibraryService",
+    )
+
+    private fun packageInfo(context: Context): PackageInfo? = try {
+        context.packageManager.getPackageInfo(PACKAGE, PackageManager.PackageInfoFlags.of(0))
     } catch (_: PackageManager.NameNotFoundException) {
         null
     }
 
+    /** Null when Apple Music is not installed. A disabled app still counts as installed. */
+    fun installedVersion(context: Context): String? =
+        packageInfo(context)?.let { it.versionName.orEmpty() }
+
+    fun isDisabled(context: Context): Boolean =
+        packageInfo(context)?.applicationInfo?.enabled == false
+
+    /**
+     * The service to hand keys to. If several accept MEDIA_BUTTON, the playback service is
+     * preferred, and otherwise the choice is at least the same on every call.
+     */
     fun findKeyService(context: Context): ComponentName? {
-        val query = Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(PACKAGE)
-        return context.packageManager
-            .queryIntentServices(query, PackageManager.ResolveInfoFlags.of(0))
-            .map { it.serviceInfo }
-            .firstOrNull { it.exported && it.permission == null }
-            ?.let { ComponentName(it.packageName, it.name) }
+        val candidates = openServices(context, Intent.ACTION_MEDIA_BUTTON)
+        if (candidates.size <= 1) return candidates.firstOrNull()
+        val playback = PLAYBACK_ACTIONS.flatMap { openServices(context, it) }.toSet()
+        return candidates.firstOrNull { it in playback } ?: candidates.minBy { it.className }
     }
+
+    /** Apple Music's services for [action] that any app may start. */
+    private fun openServices(context: Context, action: String): List<ComponentName> =
+        context.packageManager
+            .queryIntentServices(Intent(action).setPackage(PACKAGE), PackageManager.ResolveInfoFlags.of(0))
+            .map { it.serviceInfo }
+            .filter { it.exported && it.permission == null }
+            .map { ComponentName(it.packageName, it.name) }
 
     fun forward(context: Context, keyCode: Int): ForwardResult {
         if (installedVersion(context) == null) return ForwardResult.NOT_INSTALLED
+        if (isDisabled(context)) return ForwardResult.DISABLED
         val service = findKeyService(context) ?: return ForwardResult.SERVICE_NOT_FOUND
 
         val now = SystemClock.uptimeMillis()

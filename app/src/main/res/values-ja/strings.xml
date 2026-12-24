@@ -3,6 +3,7 @@
     <string name="status_title">状態</string>
     <string name="status_ready">Apple Music %1$s は、このアプリからのキーを受け取れます。</string>
     <string name="status_not_installed">Apple Music がインストールされていません。</string>
+    <string name="status_disabled">Apple Music が無効になっています。本体の「設定」の「アプリ」で有効にしてください。</string>
     <string name="status_no_service">Apple Music %1$s は他のアプリからのキーを受け付けないため、操作できません。</string>
 
     <string name="setup_title">初期設定</string>
@@ -30,6 +31,7 @@
     <string name="log_source_test">テストボタン</string>
     <string name="result_sent">Apple Music に送信しました</string>
     <string name="result_not_installed">Apple Music がインストールされていません</string>
+    <string name="result_disabled">Apple Music が無効になっています</string>
     <string name="result_service_not_found">Apple Music がキーを受け付けません</string>
     <string name="result_blocked">Android が Apple Music の起動を許可しませんでした</string>
     <string name="result_failed">キーを送信できませんでした</string>

@@ -46,12 +46,14 @@ private const val SOUND_ASSISTANT = "com.samsung.android.soundassistant"
 /** What the screen shows about other apps. Re-read on every resume, as it can change meanwhile. */
 private data class Status(
     val appleMusicVersion: String?,
+    val appleMusicDisabled: Boolean,
     val acceptsKeys: Boolean,
     val soundAssistant: Intent?,
 ) {
     companion object {
         fun read(context: Context) = Status(
             appleMusicVersion = AppleMusic.installedVersion(context),
+            appleMusicDisabled = AppleMusic.isDisabled(context),
             acceptsKeys = AppleMusic.findKeyService(context) != null,
             soundAssistant = context.packageManager.getLaunchIntentForPackage(SOUND_ASSISTANT),
         )
@@ -106,6 +108,7 @@ private fun MainScreen(status: Status, onTest: () -> Unit, onClearLog: () -> Uni
                     Text(
                         when {
                             status.appleMusicVersion == null -> stringResource(R.string.status_not_installed)
+                            status.appleMusicDisabled -> stringResource(R.string.status_disabled)
                             status.acceptsKeys -> stringResource(R.string.status_ready, status.appleMusicVersion)
                             else -> stringResource(R.string.status_no_service, status.appleMusicVersion)
                         },
@@ -200,6 +203,7 @@ private fun LogRow(entry: LogEntry) {
     val result = when (entry.result) {
         ForwardResult.SENT -> R.string.result_sent
         ForwardResult.NOT_INSTALLED -> R.string.result_not_installed
+        ForwardResult.DISABLED -> R.string.result_disabled
         ForwardResult.SERVICE_NOT_FOUND -> R.string.result_service_not_found
         ForwardResult.BLOCKED -> R.string.result_blocked
         ForwardResult.FAILED -> R.string.result_failed

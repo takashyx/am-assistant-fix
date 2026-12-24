@@ -132,7 +132,7 @@ This app requests **no permissions**. In particular:
 
 - The release workflow stops if the built APK contains any permission.
 - The on-screen log stores the time, key, source (media key or test button) and result of the last 50 keys. It stays on your device and is excluded from backups.
-- Any app on your phone can send a media key to this app, because Sound Assistant has to be able to. The most such an app can do is control Apple Music playback.
+- Any app on your phone can send a media key to this app, because Sound Assistant has to be able to. The most such an app can do is control Apple Music playback and fill the on-screen log with its own key presses.
 
 ### Check a download yourself
 

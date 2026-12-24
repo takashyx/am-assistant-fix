@@ -7,7 +7,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.os.BadParcelableException
 import android.content.pm.ServiceInfo
 import android.view.KeyEvent
 import org.junit.Assert.assertEquals
@@ -64,6 +66,43 @@ class MediaKeyReceiverTest {
         MediaKeyReceiver().onReceive(app, keyIntent(KeyEvent.ACTION_DOWN, 0).setAction("other"))
         assertNull(shadowOf(app).nextStartedService)
         assertTrue(EventLog.entries.isEmpty())
+    }
+
+    @Test
+    fun `ignores a key event that cannot be read`() {
+        installAppleMusic()
+        val broken = object : Intent(ACTION_MEDIA_BUTTON) {
+            override fun <T : Any?> getParcelableExtra(name: String?, clazz: Class<T>): T? =
+                throw BadParcelableException("")
+        }
+        MediaKeyReceiver().onReceive(app, broken)
+        assertNull(shadowOf(app).nextStartedService)
+        assertTrue(EventLog.entries.isEmpty())
+    }
+
+    @Test
+    fun `prefers the playback service when several accept keys`() {
+        val other = ComponentName(AppleMusic.PACKAGE, "com.example.CastService")
+        installAppleMusic()
+        addService(other, Intent.ACTION_MEDIA_BUTTON)
+        addService(service, "android.media.browse.MediaBrowserService")
+        assertEquals(service, AppleMusic.findKeyService(app))
+    }
+
+    @Test
+    fun `picks the same service every time when none is a playback service`() {
+        installAppleMusic()
+        addService(ComponentName(AppleMusic.PACKAGE, "com.example.CastService"), Intent.ACTION_MEDIA_BUTTON)
+        assertEquals("com.example.CastService", AppleMusic.findKeyService(app)?.className)
+    }
+
+    @Test
+    fun `reports when Apple Music is disabled`() {
+        installAppleMusic(enabled = false)
+        assertTrue(AppleMusic.isDisabled(app))
+        press(KeyEvent.KEYCODE_MEDIA_PLAY)
+        assertNull(shadowOf(app).nextStartedService)
+        assertEquals(ForwardResult.DISABLED, EventLog.entries.single().result)
     }
 
     @Test
@@ -132,16 +171,31 @@ class MediaKeyReceiverTest {
         Intent(Intent.ACTION_MEDIA_BUTTON)
             .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(0, 0, action, keyCode, repeat))
 
-    private fun installAppleMusic(exported: Boolean = true) {
+    private fun installAppleMusic(exported: Boolean = true, enabled: Boolean = true) {
         val pm = shadowOf((app as Context).packageManager)
-        pm.installPackage(PackageInfo().apply { packageName = AppleMusic.PACKAGE; versionName = "1.0" })
+        pm.installPackage(
+            PackageInfo().apply {
+                packageName = AppleMusic.PACKAGE
+                versionName = "1.0"
+                applicationInfo = ApplicationInfo().apply {
+                    packageName = AppleMusic.PACKAGE
+                    this.enabled = enabled
+                }
+            },
+        )
+        // Android does not return the services of a disabled app.
+        if (enabled) addService(service, Intent.ACTION_MEDIA_BUTTON, exported)
+    }
+
+    private fun addService(component: ComponentName, action: String, exported: Boolean = true) {
+        val pm = shadowOf((app as Context).packageManager)
         pm.addOrUpdateService(
             ServiceInfo().apply {
-                packageName = service.packageName
-                name = service.className
+                packageName = component.packageName
+                name = component.className
                 this.exported = exported
             },
         )
-        pm.addIntentFilterForService(service, IntentFilter(Intent.ACTION_MEDIA_BUTTON))
+        pm.addIntentFilterForService(component, IntentFilter(action))
     }
 }

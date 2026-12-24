@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import android.util.AtomicFile
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 
 enum class EventSource { MEDIA_KEY, TEST_BUTTON }
@@ -58,19 +60,25 @@ object EventLog {
         write(context)
     }
 
-    private fun file(context: Context) = File(context.noBackupFilesDir, "events.log")
+    /** Atomic, so a process that is killed mid-write leaves the previous log intact. */
+    private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "events.log"))
 
     private fun read(context: Context): List<LogEntry> = try {
-        file(context).readLines().mapNotNull(LogEntry::decode)
+        file(context).readFully().decodeToString().lines().mapNotNull(LogEntry::decode)
     } catch (_: IOException) {
         emptyList()
     }
 
     private fun write(context: Context) {
+        val file = file(context)
+        var out: FileOutputStream? = null
         try {
-            file(context).writeText(entries.joinToString("\n") { it.encode() })
+            out = file.startWrite()
+            out.write(entries.joinToString("\n") { it.encode() }.toByteArray())
+            file.finishWrite(out)
         } catch (_: IOException) {
             // The log is a debugging aid. Losing it must not affect key handling.
+            file.failWrite(out)
         }
     }
 }
