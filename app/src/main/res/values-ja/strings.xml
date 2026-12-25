@@ -25,7 +25,7 @@
     <string name="about_open">GitHub のページを開く</string>
 
     <string name="log_title">最近のキー</string>
-    <string name="log_empty">記録はありません。</string>
+    <string name="log_empty">記録はありません。\n「一時停止」「次へ」「前へ」は転送も記録もしません。</string>
     <string name="log_clear">消去</string>
     <string name="log_source_key">メディアキー</string>
     <string name="log_source_test">テストボタン</string>

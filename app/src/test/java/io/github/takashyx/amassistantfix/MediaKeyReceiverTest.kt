@@ -38,11 +38,8 @@ class MediaKeyReceiverTest {
         installAppleMusic()
         val keys = listOf(
             KeyEvent.KEYCODE_MEDIA_PLAY,
-            KeyEvent.KEYCODE_MEDIA_PAUSE,
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
             KeyEvent.KEYCODE_HEADSETHOOK,
-            KeyEvent.KEYCODE_MEDIA_NEXT,
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
         )
         for (key in keys) {
             press(key)
@@ -56,6 +53,21 @@ class MediaKeyReceiverTest {
         }
         assertEquals(keys.reversed(), EventLog.entries.map { it.keyCode })
         assertTrue(EventLog.entries.all { it.result == ForwardResult.SENT })
+    }
+
+    @Test
+    fun `pause, next and previous never start Apple Music or enter the log`() {
+        installAppleMusic()
+        val keys = listOf(
+            KeyEvent.KEYCODE_MEDIA_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_NEXT,
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+        )
+        for (key in keys) {
+            press(key)
+            assertNull(KeyEvent.keyCodeToString(key), shadowOf(app).nextStartedService)
+        }
+        assertTrue(EventLog.entries.isEmpty())
     }
 
     @Test

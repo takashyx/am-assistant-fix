@@ -23,13 +23,12 @@ class MediaKeyReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        // Only keys that can start playback. Otherwise Apple Music may never call
+        // startForeground() after startForegroundService(), causing an ANR.
         private val FORWARDED_KEYS = setOf(
             KeyEvent.KEYCODE_MEDIA_PLAY,
-            KeyEvent.KEYCODE_MEDIA_PAUSE,
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
             KeyEvent.KEYCODE_HEADSETHOOK,
-            KeyEvent.KEYCODE_MEDIA_NEXT,
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
         )
 
         /** One press arrives as DOWN, optional repeats, and UP. Only the first DOWN counts. */

@@ -25,3 +25,7 @@ if [[ -n $tag && $tag != "v$version" ]]; then
   echo "Tag $tag does not match versionName $version (expected v$version)" >&2
   exit 1
 fi
+
+if [[ -n $tag ]]; then
+  bash "$(dirname "$0")/readme-screenshots.sh" check "$tag"
+fi

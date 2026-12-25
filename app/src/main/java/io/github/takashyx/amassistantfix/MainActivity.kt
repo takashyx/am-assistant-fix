@@ -44,7 +44,7 @@ import java.util.Date
 private const val SOUND_ASSISTANT = "com.samsung.android.soundassistant"
 
 /** What the screen shows about other apps. Re-read on every resume, as it can change meanwhile. */
-private data class Status(
+internal data class Status(
     val appleMusicVersion: String?,
     val appleMusicDisabled: Boolean,
     val acceptsKeys: Boolean,
@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun MainScreen(status: Status, onTest: () -> Unit, onClearLog: () -> Unit) {
+internal fun MainScreen(status: Status, onTest: () -> Unit, onClearLog: () -> Unit) {
     val context = LocalContext.current
     Scaffold { insets ->
         LazyColumn(

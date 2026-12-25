@@ -59,15 +59,17 @@ Apple Music starts even if it was closed and the screen is off. This app does no
 
 **No.** You do not need to open it each time, and it does not stay in the background. Android wakes it when you press a key. Between key presses it does nothing, so it does not drain your battery. You can also swipe it away from your recent apps.
 
-If Apple Music is already open and ready, Android sends the key straight to Apple Music. This app is not involved at all.
+When Apple Music is ready to handle playback controls, Android can send keys straight to it. AM Assistant Fix only handles keys that Sound Assistant routes to it.
 
 ### What each key does
 
-| Key | Apple Music open | Apple Music closed |
+| Key | Sent directly to Apple Music | Sent to AM Assistant Fix while Apple Music is closed |
 |---|---|---|
 | Play | Plays | Starts and plays |
 | Play/pause, headset button | Switches between play and pause | Starts and plays |
-| Pause, next, previous | Works as usual | Starts Apple Music, but nothing plays |
+| Pause, next, previous | Works as usual | Apple Music stays closed |
+
+AM Assistant Fix ignores **pause**, **next** and **previous**. In releases v1.0.0 and v1.0.1, those keys could launch Apple Music without starting playback and leave it unresponsive.
 
 Tested on One UI 9 (Android 17) with Sound Assistant 9.0.00.11 and Apple Music 7.1.0. Android 13 to 16 should work but have not been tested.
 
@@ -76,8 +78,9 @@ Tested on One UI 9 (Android 17) with Sound Assistant 9.0.00.11 and Apple Music 7
 
 - Sound Assistant fills its list with `queryBroadcastReceivers()` for `android.intent.action.MEDIA_BUTTON`, minus a few apps it excludes.
 - Apple Music declares `MEDIA_BUTTON` on its exported `MediaPlaybackService`, but on no `<receiver>`.
-- This app declares the `<receiver>`. When a key arrives, it calls `startForegroundService()` on Apple Music's service with the same key.
+- This app declares the `<receiver>`. Like [AndroidX Media3](https://github.com/androidx/media/blob/release/libraries/session/src/main/java/androidx/media3/session/MediaButtonReceiver.java), it only calls `startForegroundService()` for `PLAY`, `PLAY_PAUSE` and `HEADSETHOOK`. It passes the key to Apple Music's playback service once per press.
 - Android allows this from the background for about 10 seconds after a media key.
+- Apple Music's service must then call `startForeground()` within Android's time limit. On a Galaxy SCG34, we saw “Application Not Responding” (ANR) errors when the service missed that deadline after pause or previous.
 
 </details>
 
@@ -131,8 +134,8 @@ This app requests **no permissions**. In particular:
 | `INTERNET` | The app has nothing to send. Without this permission, Android does not let the app open network connections. The GitHub button only opens your browser. |
 
 - The release workflow stops if the built APK contains any permission.
-- The on-screen log stores the time, key, source (media key or test button) and result of the last 50 keys. It stays on your device and is excluded from backups.
-- Any app on your phone can send a media key to this app, because Sound Assistant has to be able to. The most such an app can do is control Apple Music playback and fill the on-screen log with its own key presses.
+- The on-screen log stores the time, key, source (media key or test button) and result of the last 50 forwarding attempts. The log stays on your device and is excluded from backups. Ignored keys do not create new entries.
+- Any app on your phone can send a media key to this app, because Sound Assistant has to be able to. A supported key can start or pause playback and add a log entry.
 
 ### Check a download yourself
 
@@ -144,6 +147,7 @@ gh attestation verify am-assistant-fix-v<version>.apk --repo takashyx/am-assista
 
 ## Known limits
 
+- “Sent to Apple Music” means Android accepted the request. Playback can still fail, and Apple Music may stop responding if its playback service misses the foreground deadline.
 - An app that is playing, or that played last and is still open, gets the key first. This is how Android works.
 - If you close Apple Music moments after it starts playing, its next start can get stuck loading. In testing, closing it and trying again a little later worked.
 - An Apple Music update could close the service this app relies on. The app's status screen shows whether it is still available.
@@ -176,7 +180,12 @@ One-time setup:
 2. Create a GitHub environment named `release`, limited to `v*` tags. Add the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. On GitHub Free, make the repository public first; environments do not work in private repositories.
 3. Add the variable `SIGNING_CERT_SHA256` with the certificate fingerprint shown by `keytool -list -v -keystore release.keystore`.
 
-For each release, change `appVersion` in `app/build.gradle.kts`, commit, and push the tag `v<appVersion>`. The workflow stops if the tag and the version differ.
+For each release:
+
+1. Set `appVersion` in `app/build.gradle.kts`. This sets the APK version and the version shown under **About**.
+2. Run `./gradlew :app:updateReadmeScreenshots :app:lintRelease :app:assembleRelease` with Bash and `shasum` available. The screenshot task runs the unit tests and renders the app in light and dark mode with sample data.
+3. Review both PNGs in `docs/images/` and include them and `screenshots.sha256` in the release commit.
+4. Push the tag `v<appVersion>`. Before signing, the workflow checks the APK and screenshot manifest against the tag. It also checks the hashes of both images, the screen code, the English strings and the screenshot test.
 
 </details>
 

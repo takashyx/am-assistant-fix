@@ -4,7 +4,7 @@ plugins {
 }
 
 // Single source of truth for the version. The release tag must be "v" + appVersion.
-val appVersion = "1.0.1"
+val appVersion = "1.0.2"
 val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
     require(minor < 100 && patch < 100) { "minor and patch must stay below 100: $appVersion" }
     major * 10_000 + minor * 100 + patch
@@ -67,4 +67,18 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+}
+
+// Keep test output in build/ until a maintainer explicitly refreshes the tracked PNGs.
+val readmeScreenshots = layout.buildDirectory.dir("readme/debug/$appVersion")
+tasks.withType<Test>().configureEach {
+    if (name == "testDebugUnitTest") outputs.dir(readmeScreenshots)
+}
+
+tasks.register<Exec>("updateReadmeScreenshots") {
+    group = "documentation"
+    description = "Render both README screenshots and record their version and checksums."
+    dependsOn("testDebugUnitTest")
+    workingDir(rootProject.projectDir)
+    commandLine("bash", "scripts/readme-screenshots.sh", "update", "v$appVersion")
 }

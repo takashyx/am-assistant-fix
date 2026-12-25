@@ -1,0 +1,7 @@
+# v1.0.2
+dd3ca50cdcbdeaafcb53858327e519ba81610eb0cd29aee82bbcb4062d205bf3  docs/images/screen-light.png
+ed43dd019d78e852904905b232e9b9794647fd59df665dc3c743f4bf427f4171  docs/images/screen-dark.png
+25b17f639ca5f038d2ad6c133b50e81e81a88ed72b69484a37b09bdd81c5edd8  app/build.gradle.kts
+c0f057b98878aa6f57b2ab2526388f85e4f58bf8406c47b053170e6072223011  app/src/main/java/io/github/takashyx/amassistantfix/MainActivity.kt
+d72712826e73a7de54a4191e8680d555c522ab44839b0305f72970829e02532e  app/src/main/res/values/strings.xml
+1700adf921dea844fdd07d9d884c8cc8865addfee686c28841fa9b836a8807c7  app/src/test/java/io/github/takashyx/amassistantfix/ReadmeScreenshotTest.kt

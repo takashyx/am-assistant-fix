@@ -27,7 +27,7 @@
     <string name="about_open">Open GitHub page</string>
 
     <string name="log_title">Recent keys</string>
-    <string name="log_empty">No keys in the log.</string>
+    <string name="log_empty">No keys logged yet. This app ignores pause, next and previous.</string>
     <string name="log_clear">Clear</string>
     <string name="log_source_key">Media key</string>
     <string name="log_source_test">Test button</string>
